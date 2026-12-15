@@ -1,0 +1,13 @@
+{
+  "name": "gravitas",
+  "owner": { "name": "Gravitas Technologies" },
+  "description": "Gravitas for Claude Code: saved flows for repeated tasks, with measured token counts.",
+  "plugins": [
+    {
+      "name": "gravitas",
+      "source": "./plugins/gravitas",
+      "description": "Replays repeated tasks from saved flows and hands the session's own token counts to the Gravitas savings meter.",
+      "category": "productivity"
+    }
+  ]
+}

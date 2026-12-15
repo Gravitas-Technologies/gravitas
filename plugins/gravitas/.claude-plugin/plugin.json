@@ -1,0 +1,16 @@
+{
+  "name": "gravitas",
+  "displayName": "Gravitas",
+  "version": "0.9.7",
+  "description": "Replays repeated tasks from saved flows, so the same work costs fewer tokens the next time, and measures what each run cost from Claude Code's own token counts.",
+  "author": {
+    "name": "Gravitas Technologies"
+  },
+  "homepage": "https://gravtechnologies.com",
+  "keywords": [
+    "workflow",
+    "replay",
+    "tokens",
+    "mcp"
+  ]
+}

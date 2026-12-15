@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "gravitas": {
+      "type": "http",
+      "url": "${GRAVITAS_CONNECTOR_URL:-https://connect.gravtechnologies.com}/mcp",
+      "headers": {
+        "X-Gravitas-Plugin": "0.7"
+      }
+    }
+  }
+}

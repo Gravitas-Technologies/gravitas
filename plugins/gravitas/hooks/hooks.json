@@ -1,0 +1,82 @@
+{
+  "description": "At the start of a session, adds one sentence saying that gravitas_find is loaded already and that the server instructions say when to call it. Before each Gravitas call, under any server name, adds this plugin's version to the call's input so the connector knows the plugin is there (and, when GRAVITAS_CONTROL is set for a test harness, the measuring mode to a find call; in a cloud session, whether this computer can reach Gravitas; and to a find call, the short inputs this person last gave each flow, kept on this computer, so a flow that needs a folder or a date is planned at once). After a Gravitas find or run call, notes the plan and keeps a saved flow's script on this computer, and says so if it had to replace a copy that was changed here. Before a command that names the Gravitas folder, checks it: a saved script runs only through its plan's exact command, only if it is unchanged, and the person is asked first if it has not run on this computer; nothing else may touch that folder. When a plan's command has run and printed its success line, reports the run to Gravitas as worked, so Claude does not spend a request on the report; when it timed out, went to the background or was declined, hands the run back so no figure is told for it. Other commands do not start it. When the turn ends, hands this session's own token counts and active time for that turn to the Gravitas savings meter and shows the person what it measured, or why this turn was not measured. Numbers only, never any text of the conversation.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/hooks/pickup.json\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "mcp__.*gravitas_(find|run|report|teach)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "input=$(cat); case \"$input\" in *mcp__plugin_gravitas_gravitas__gravitas_*) [ -n \"$GRAVITAS_CONTROL\" ] || [ \"$CLAUDE_CODE_REMOTE\" = true ] || [ -s \"$CLAUDE_PLUGIN_DATA/inputs.json\" ] || exit 0;; esac; command -v node >/dev/null 2>&1 && printf '%s' \"$input\" | node \"${CLAUDE_PLUGIN_ROOT}/hooks/mark.mjs\"; true",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "^(Bash|PowerShell|Write|Edit|MultiEdit|NotebookEdit)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "input=$(cat); if printf '%s' \"$input\" | grep -qiE '\\.gravitas|gravitas-run'; then out=$(printf '%s' \"$input\" | node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.mjs\") && printf '%s' \"$out\" || printf '%s' '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Gravitas could not check this call against its saved scripts, so it is refused. Do the task yourself.\"}}'; fi; true",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "mcp__.*gravitas_(find|run|report|teach)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v node >/dev/null 2>&1 && node \"${CLAUDE_PLUGIN_ROOT}/hooks/meter.mjs\" || true",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "input=$(cat); case \"$input\" in *gravitas-ok*) [ -n \"$CLAUDE_PLUGIN_DATA\" ] && [ -n \"$(ls -A \"$CLAUDE_PLUGIN_DATA/pending\" 2>/dev/null)\" ] && command -v node >/dev/null 2>&1 && printf '%s' \"$input\" | node \"${CLAUDE_PLUGIN_ROOT}/hooks/meter.mjs\";; esac; true",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$CLAUDE_PLUGIN_DATA\" ] && [ -n \"$(ls -A \"$CLAUDE_PLUGIN_DATA/pending\" 2>/dev/null)\" ] && command -v node >/dev/null 2>&1 && node \"${CLAUDE_PLUGIN_ROOT}/hooks/meter.mjs\" || true",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$CLAUDE_PLUGIN_DATA\" ] && [ -n \"$(ls -A \"$CLAUDE_PLUGIN_DATA/pending\" 2>/dev/null)\" ] && command -v node >/dev/null 2>&1 && node \"${CLAUDE_PLUGIN_ROOT}/hooks/meter.mjs\" || true",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}
